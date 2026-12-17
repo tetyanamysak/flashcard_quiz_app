@@ -1,19 +1,20 @@
-import type { Flashcard } from './types';
+import type { Deck } from './types';
 
-export const flashcards: Flashcard[] = [
+export const decks: Deck[] = [
     {
-        id: 1,
-        question: "What keyword defines a custom object shape in TypeScript?",
-        answer: "interface (or type)"
+        id: 'sculpture',
+        title: 'Sculpture',
+        cards: [
+            {
+                id: 1,
+                question: 'Who is the author of this sculpture?',
+                image: 'images/sculpture/thinker.png',
+                answer: 'Auguste Rodin',
+                details: 'The Thinker, 1904. Bronze.',
+            },
+        ],
     },
-    {
-        id: 2,
-        question: "Which array method creates a new array with elements that pass a test?",
-        answer: ".filter()"
-    },
-    {
-        id: 3,
-        question: "What TypeScript utility type makes all properties of an interface optional?",
-        answer: "Partial<T>"
-    }
+    { id: 'painting', title: 'Paintings', cards: [] },
+    { id: 'natural', title: 'Natural Places', cards: [] },
+    { id: 'manmade', title: 'Man-made Places', cards: [] },
 ];

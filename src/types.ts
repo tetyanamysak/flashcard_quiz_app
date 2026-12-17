@@ -1,14 +1,22 @@
 export interface Flashcard {
   id: number;
   question: string;
+  image?: string;
   answer: string;
+  details?: string;
   category?: string;
-  isMastered?: boolean;
+  // isMastered?: boolean;
 }
 
-export interface QuizState {
-  currentIndex: number;
-  score: number;
-  isFlipped: boolean;
+export interface Deck {
+  id: string;
+  title: string;
   cards: Flashcard[];
 }
+
+// export interface QuizState {
+//   currentIndex: number;
+//   score: number;
+//   isFlipped: boolean;
+//   cards: Flashcard[];
+// }
