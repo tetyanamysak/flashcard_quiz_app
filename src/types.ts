@@ -5,6 +5,7 @@ export interface Flashcard {
   answer: string;
   details?: string;
   category?: string;
+  description?: string;
   // isMastered?: boolean;
 }
 

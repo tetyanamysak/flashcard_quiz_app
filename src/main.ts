@@ -115,8 +115,12 @@ function render() {
         <p class="text-lg font-medium text-slate-800">
           ${escapeHtml(isFlipped ? card.answer : card.question)}
         </p>
-        ${isFlipped && card.details
+                ${isFlipped && card.details
       ? `<p class="text-sm text-slate-500">${escapeHtml(card.details)}</p>`
+      : ''
+    }
+        ${isFlipped && card.description
+      ? `<p class="text-sm text-slate-600 text-left leading-relaxed mt-2">${escapeHtml(card.description)}</p>`
       : ''
     }
       </div>
