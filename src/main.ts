@@ -8,6 +8,7 @@ let isFlipped = false;
 let score = 0;
 
 const app = document.querySelector<HTMLElement>('#app')!;
+const modal = document.querySelector<HTMLElement>('#modal')!;
 
 function escapeHtml(text: string): string {
   return text
@@ -22,107 +23,128 @@ function resetQuiz() {
   isFlipped = false;
 }
 
-function goToDeckList() {
+function openDeck(deck: Deck) {
+  currentDeck = deck;
+  resetQuiz();
+  document.body.classList.add('overflow-hidden');
+
+  modal.innerHTML = `
+    <div id="overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/20 backdrop-blur-sm">
+      <div role="dialog" aria-modal="true"
+        class="relative w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+        <button id="close-btn" aria-label="Close"
+          class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition cursor-pointer hover:bg-slate-100 hover:text-slate-800">
+          ✕
+        </button>
+        <div id="dialog-content"></div>
+      </div>
+    </div>
+  `;
+
+  document.querySelector('#close-btn')?.addEventListener('click', closeDeck);
+  document.querySelector('#overlay')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeDeck();
+  });
+
+  renderModal();
+}
+
+function closeDeck() {
   currentDeck = null;
   resetQuiz();
-  render();
+  document.body.classList.remove('overflow-hidden');
+  modal.innerHTML = '';
 }
 
 function next(correct: boolean) {
   if (correct) score++;
   currentIndex++;
   isFlipped = false;
-  render();
+  renderModal();
 }
 
 function renderDeckList() {
   app.innerHTML = `
-    <div class="bg-white rounded-2xl shadow-lg p-6">
-      <h1 class="text-2xl font-bold text-slate-800 mb-4">Choose a set</h1>
-      <div class="grid gap-3">
-        ${decks
-      .map(
-        (deck) => `
-          <button data-deck-id="${deck.id}" ${deck.cards.length === 0 ? 'disabled' : ''}
-            class="flex justify-between items-center p-4 rounded-xl border-2 border-slate-200 bg-slate-50 text-left transition cursor-pointer hover:border-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed">
+    <h1 class="text-3xl font-bold text-slate-800 mb-6 text-center">Choose a set</h1>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      ${decks
+      .map((deck) => {
+        const cover = deck.cards[0]?.image;
+        return `
+        <button data-deck-id="${deck.id}" ${deck.cards.length === 0 ? 'disabled' : ''}
+          class="flex flex-col overflow-hidden rounded-xl bg-white shadow-lg text-left transition cursor-pointer hover:shadow-xl hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-lg">
+          <div class="h-40 w-full bg-slate-200">
+            ${cover
+            ? `<img src="${import.meta.env.BASE_URL}${cover}" alt="" loading="lazy" class="h-full w-full object-cover" />`
+            : ''
+          }
+          </div>
+          <div class="flex items-center justify-between p-4">
             <span class="font-medium text-slate-800">${escapeHtml(deck.title)}</span>
             <span class="text-sm text-slate-500">${deck.cards.length} cards</span>
-          </button>`
-      )
+          </div>
+        </button>`;
+      })
       .join('')}
-      </div>
     </div>
   `;
 
   document.querySelectorAll<HTMLButtonElement>('[data-deck-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const deck = decks.find((d) => d.id === btn.dataset.deckId);
-      if (deck) {
-        currentDeck = deck;
-        resetQuiz();
-        render();
-      }
+      if (deck) openDeck(deck);
     });
   });
 }
 
-function render() {
-  if (!currentDeck) {
-    renderDeckList();
-    return;
-  }
+function renderModal() {
+  if (!currentDeck) return;
 
   const cards = currentDeck.cards;
+  let content: string;
 
   if (currentIndex >= cards.length) {
-    app.innerHTML = `
-      <div class="bg-white rounded-2xl shadow-lg p-8 text-center">
+    content = `
+      <div class="text-center py-4">
         <h2 class="text-2xl font-bold text-slate-800 mb-2">Quiz Complete!</h2>
         <p class="text-slate-600 mb-6">You got <span class="font-bold text-indigo-600">${score}</span> out of ${cards.length} right.</p>
         <div class="grid gap-3">
           <button id="restart-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-xl transition cursor-pointer">
             Restart Quiz
           </button>
-          <button id="sets-btn" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-3 px-4 rounded-xl transition cursor-pointer">
+          <button id="done-btn" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-3 px-4 rounded-xl transition cursor-pointer">
             Back to sets
           </button>
         </div>
       </div>
     `;
-    document.querySelector('#restart-btn')?.addEventListener('click', () => {
-      resetQuiz();
-      render();
-    });
-    document.querySelector('#sets-btn')?.addEventListener('click', goToDeckList);
-    return;
-  }
-
-  const card = cards[currentIndex];
-
-  app.innerHTML = `
-    <div class="bg-white rounded-2xl shadow-lg p-6">
-      <div class="flex justify-between text-sm text-slate-500 mb-4">
-        <button id="back-btn" class="cursor-pointer hover:text-indigo-600">← Sets</button>
+  } else {
+    const card = cards[currentIndex];
+    content = `
+      <p class="text-xs uppercase tracking-wide text-slate-400 mb-1">${escapeHtml(currentDeck.title)}</p>
+      <div class="flex justify-between text-sm text-slate-500 mb-4 pr-8">
         <span>Card ${currentIndex + 1} of ${cards.length}</span>
         <span>Score: ${score}</span>
       </div>
 
-      <div id="card-box" class="min-h-48 flex flex-col items-center justify-center gap-3 p-4 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 text-center cursor-pointer hover:border-indigo-300 transition mb-6">
-        ${!isFlipped && card.image
-      ? `<img src="${import.meta.env.BASE_URL}${card.image}" alt="" loading="lazy" class="max-h-64 w-full rounded-lg object-contain" />`
-      : ''
-    }
-        <p class="text-lg font-medium text-slate-800">
-          ${escapeHtml(isFlipped ? card.answer : card.question)}
-        </p>
-                ${isFlipped && card.details
-      ? `<p class="text-sm text-slate-500">${escapeHtml(card.details)}</p>`
-      : ''
-    }
-        ${isFlipped && card.description
-      ? `<p class="text-sm text-slate-600 text-left leading-relaxed mt-2">${escapeHtml(card.description)}</p>`
-      : ''
-    }
+      <div id="card-box" class="h-96 mb-6 cursor-pointer [perspective:1200px]">
+        <div id="card-inner" class="relative size-full transition-transform duration-500 [transform-style:preserve-3d]">
+          <div class="absolute inset-0 flex flex-col items-center gap-3 p-4 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 text-center [backface-visibility:hidden]">
+            ${card.image
+        ? `<img src="${import.meta.env.BASE_URL}${card.image}" alt="" class="min-h-0 w-full flex-1 rounded-lg object-contain" />`
+        : ''
+      }
+            <p class="text-lg font-medium text-slate-800">${escapeHtml(card.question)}</p>
+          </div>
+
+          <div class="absolute inset-0 flex flex-col overflow-y-auto p-4 rounded-xl border-2 border-dashed border-indigo-200 bg-slate-50 [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <div class="my-auto text-center">
+              <p class="text-lg font-medium text-slate-800">${escapeHtml(card.answer)}</p>
+              ${card.details ? `<p class="text-sm text-slate-500">${escapeHtml(card.details)}</p>` : ''}
+              ${card.description ? `<p class="mt-2 text-left text-sm leading-relaxed text-slate-600">${escapeHtml(card.description)}</p>` : ''}
+            </div>
+          </div>
+        </div>
       </div>
 
       <p class="text-xs text-center text-slate-400 mb-4">Click the card to flip</p>
@@ -135,16 +157,33 @@ function render() {
           Got It!
         </button>
       </div>
-    </div>
-  `;
+    `;
 
-  document.querySelector('#back-btn')?.addEventListener('click', goToDeckList);
+    const upcoming = cards[currentIndex + 1];
+    if (upcoming?.image) {
+      new Image().src = `${import.meta.env.BASE_URL}${upcoming.image}`;
+    }
+  }
+
+  document.querySelector('#dialog-content')!.innerHTML = content;
+
+  document.querySelector('#done-btn')?.addEventListener('click', closeDeck);
+  document.querySelector('#restart-btn')?.addEventListener('click', () => {
+    resetQuiz();
+    renderModal();
+  });
   document.querySelector('#card-box')?.addEventListener('click', () => {
     isFlipped = !isFlipped;
-    render();
+    document
+      .querySelector('#card-inner')
+      ?.classList.toggle('[transform:rotateY(180deg)]', isFlipped);
   });
   document.querySelector('#missed-btn')?.addEventListener('click', () => next(false));
   document.querySelector('#got-it-btn')?.addEventListener('click', () => next(true));
 }
 
-render();
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && currentDeck) closeDeck();
+});
+
+renderDeckList();
