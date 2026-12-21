@@ -31,9 +31,9 @@ function openDeck(deck: Deck) {
   modal.innerHTML = `
     <div id="overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/20 backdrop-blur-sm">
       <div role="dialog" aria-modal="true"
-        class="relative w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+        class="relative w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-orange-50 p-6 shadow-2xl">
         <button id="close-btn" aria-label="Close"
-          class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition cursor-pointer hover:bg-slate-100 hover:text-slate-800">
+          class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-amber-900/60 transition cursor-pointer hover:bg-orange-100 hover:text-amber-950">
           ✕
         </button>
         <div id="dialog-content"></div>
@@ -65,23 +65,23 @@ function next(correct: boolean) {
 
 function renderDeckList() {
   app.innerHTML = `
-    <h1 class="text-3xl font-bold text-slate-800 mb-6 text-center">Choose a set</h1>
+    <h1 class="text-3xl font-bold text-amber-950 mb-6 text-center">Choose a set</h1>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       ${decks
       .map((deck) => {
         const cover = deck.cards[0]?.image;
         return `
         <button data-deck-id="${deck.id}" ${deck.cards.length === 0 ? 'disabled' : ''}
-          class="flex flex-col overflow-hidden rounded-xl bg-white shadow-lg text-left transition cursor-pointer hover:shadow-xl hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-lg">
-          <div class="h-40 w-full bg-slate-200">
+          class="flex flex-col overflow-hidden rounded-xl bg-white/80 shadow-lg text-left transition cursor-pointer hover:shadow-xl hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-lg">
+          <div class="h-40 w-full bg-orange-100">
             ${cover
             ? `<img src="${import.meta.env.BASE_URL}${cover}" alt="" loading="lazy" class="h-full w-full object-cover" />`
             : ''
           }
           </div>
           <div class="flex items-center justify-between p-4">
-            <span class="font-medium text-slate-800">${escapeHtml(deck.title)}</span>
-            <span class="text-sm text-slate-500">${deck.cards.length} cards</span>
+            <span class="font-medium text-amber-950">${escapeHtml(deck.title)}</span>
+            <span class="text-sm text-amber-900/60">${deck.cards.length} cards</span>
           </div>
         </button>`;
       })
@@ -106,13 +106,13 @@ function renderModal() {
   if (currentIndex >= cards.length) {
     content = `
       <div class="text-center py-4">
-        <h2 class="text-2xl font-bold text-slate-800 mb-2">Quiz Complete!</h2>
-        <p class="text-slate-600 mb-6">You got <span class="font-bold text-indigo-600">${score}</span> out of ${cards.length} right.</p>
+        <h2 class="text-2xl font-bold text-amber-950 mb-2">Quiz Complete!</h2>
+        <p class="text-amber-900/80 mb-6">You got <span class="font-bold text-orange-700">${score}</span> out of ${cards.length} right.</p>
         <div class="grid gap-3">
-          <button id="restart-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-xl transition cursor-pointer">
+          <button id="restart-btn" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-3 px-4 rounded-xl transition cursor-pointer">
             Restart Quiz
           </button>
-          <button id="done-btn" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-3 px-4 rounded-xl transition cursor-pointer">
+          <button id="done-btn" class="w-full bg-orange-100 hover:bg-orange-200 text-amber-900 font-medium py-3 px-4 rounded-xl transition cursor-pointer">
             Back to sets
           </button>
         </div>
@@ -121,39 +121,39 @@ function renderModal() {
   } else {
     const card = cards[currentIndex];
     content = `
-      <p class="text-xs uppercase tracking-wide text-slate-400 mb-1">${escapeHtml(currentDeck.title)}</p>
-      <div class="flex justify-between text-sm text-slate-500 mb-4 pr-8">
+      <p class="text-xs uppercase tracking-wide text-amber-800/60 mb-1">${escapeHtml(currentDeck.title)}</p>
+      <div class="flex justify-between text-sm text-amber-900/70 mb-4 pr-8">
         <span>Card ${currentIndex + 1} of ${cards.length}</span>
         <span>Score: ${score}</span>
       </div>
 
       <div id="card-box" class="h-96 mb-6 cursor-pointer [perspective:1200px]">
         <div id="card-inner" class="relative size-full transition-transform duration-500 [transform-style:preserve-3d]">
-          <div class="absolute inset-0 flex flex-col items-center gap-3 p-4 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 text-center [backface-visibility:hidden]">
+          <div class="absolute inset-0 flex flex-col items-center gap-3 p-4 rounded-xl border border-orange-200 bg-white/70 text-center [backface-visibility:hidden]">
             ${card.image
         ? `<img src="${import.meta.env.BASE_URL}${card.image}" alt="" class="min-h-0 w-full flex-1 rounded-lg object-contain" />`
         : ''
       }
-            <p class="text-lg font-medium text-slate-800">${escapeHtml(card.question)}</p>
+            <p class="text-lg font-medium text-amber-950">${escapeHtml(card.question)}</p>
           </div>
 
-          <div class="absolute inset-0 flex flex-col overflow-y-auto p-4 rounded-xl border-2 border-dashed border-indigo-200 bg-slate-50 [backface-visibility:hidden] [transform:rotateY(180deg)]">
+          <div class="absolute inset-0 flex flex-col overflow-y-auto p-4 rounded-xl border border-orange-200 bg-amber-50 [backface-visibility:hidden] [transform:rotateY(180deg)]">
             <div class="my-auto text-center">
-              <p class="text-lg font-medium text-slate-800">${escapeHtml(card.answer)}</p>
-              ${card.details ? `<p class="text-sm text-slate-500">${escapeHtml(card.details)}</p>` : ''}
-              ${card.description ? `<p class="mt-2 text-left text-sm leading-relaxed text-slate-600">${escapeHtml(card.description)}</p>` : ''}
+              <p class="text-lg font-medium text-amber-950">${escapeHtml(card.answer)}</p>
+              ${card.details ? `<p class="text-sm text-amber-900/70">${escapeHtml(card.details)}</p>` : ''}
+              ${card.description ? `<p class="mt-2 text-left text-sm leading-relaxed text-amber-900/80">${escapeHtml(card.description)}</p>` : ''}
             </div>
           </div>
         </div>
       </div>
 
-      <p class="text-xs text-center text-slate-400 mb-4">Click the card to flip</p>
+      <p class="text-xs text-center text-amber-800/60 mb-4">Click the card to flip</p>
 
       <div class="grid grid-cols-2 gap-3">
-        <button id="missed-btn" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-medium py-2.5 px-4 rounded-xl transition cursor-pointer">
+        <button id="missed-btn" class="bg-orange-100 hover:bg-orange-200 text-amber-900 font-medium py-2.5 px-4 rounded-xl transition cursor-pointer">
           Need Practice
         </button>
-        <button id="got-it-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-4 rounded-xl transition cursor-pointer">
+        <button id="got-it-btn" class="bg-orange-600 hover:bg-orange-700 text-white font-medium py-2.5 px-4 rounded-xl transition cursor-pointer">
           Got It!
         </button>
       </div>
