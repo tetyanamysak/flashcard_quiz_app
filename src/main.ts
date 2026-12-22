@@ -5,7 +5,11 @@ import type { Deck } from './types';
 let currentDeck: Deck | null = null;
 let currentIndex = 0;
 let isFlipped = false;
-let score = 0;
+let answers: boolean[] = [];
+
+function getScore(): number {
+  return answers.filter(Boolean).length;
+}
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const modal = document.querySelector<HTMLElement>('#modal')!;
@@ -19,7 +23,7 @@ function escapeHtml(text: string): string {
 
 function resetQuiz() {
   currentIndex = 0;
-  score = 0;
+  answers = [];
   isFlipped = false;
 }
 
@@ -57,8 +61,15 @@ function closeDeck() {
 }
 
 function next(correct: boolean) {
-  if (correct) score++;
+  answers[currentIndex] = correct;
   currentIndex++;
+  isFlipped = false;
+  renderModal();
+}
+
+function prev() {
+  if (currentIndex === 0) return;
+  currentIndex--;
   isFlipped = false;
   renderModal();
 }
@@ -107,7 +118,7 @@ function renderModal() {
     content = `
       <div class="text-center py-4">
         <h2 class="text-2xl font-bold text-amber-950 mb-2">Quiz Complete!</h2>
-        <p class="text-amber-900/80 mb-6">You got <span class="font-bold text-orange-700">${score}</span> out of ${cards.length} right.</p>
+        <p class="text-amber-900/80 mb-6">You got <span class="font-bold text-orange-700">${getScore()}</span> out of ${cards.length} right.</p>
         <div class="grid gap-3">
           <button id="restart-btn" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-3 px-4 rounded-xl transition cursor-pointer">
             Restart Quiz
@@ -124,7 +135,7 @@ function renderModal() {
       <p class="text-xs uppercase tracking-wide text-amber-800/60 mb-1">${escapeHtml(currentDeck.title)}</p>
       <div class="flex justify-between text-sm text-amber-900/70 mb-4 pr-8">
         <span>Card ${currentIndex + 1} of ${cards.length}</span>
-        <span>Score: ${score}</span>
+        <span>Score: ${getScore()}</span>
       </div>
 
       <div id="card-box" class="h-96 mb-6 cursor-pointer [perspective:1200px]">
@@ -147,14 +158,18 @@ function renderModal() {
         </div>
       </div>
 
-      <p class="text-xs text-center text-amber-800/60 mb-4">Click the card to flip</p>
+      <p class="text-xs text-center text-slate-400 mb-4">Click the card to flip</p>
 
       <div class="grid grid-cols-2 gap-3">
-        <button id="missed-btn" class="bg-orange-100 hover:bg-orange-200 text-amber-900 font-medium py-2.5 px-4 rounded-xl transition cursor-pointer">
+        <button id="missed-btn" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-medium py-2.5 px-4 rounded-xl transition cursor-pointer">
           Need Practice
         </button>
-        <button id="got-it-btn" class="bg-orange-600 hover:bg-orange-700 text-white font-medium py-2.5 px-4 rounded-xl transition cursor-pointer">
+        <button id="got-it-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-4 rounded-xl transition cursor-pointer">
           Got It!
+        </button>
+        <button id="prev-btn" ${currentIndex === 0 ? 'disabled' : ''}
+          class="rounded-xl py-2 text-sm font-medium text-slate-500 transition cursor-pointer hover:bg-slate-100 hover:text-slate-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+          ← Previous card
         </button>
       </div>
     `;
@@ -180,6 +195,7 @@ function renderModal() {
   });
   document.querySelector('#missed-btn')?.addEventListener('click', () => next(false));
   document.querySelector('#got-it-btn')?.addEventListener('click', () => next(true));
+  document.querySelector('#prev-btn')?.addEventListener('click', prev);
 }
 
 document.addEventListener('keydown', (e) => {
