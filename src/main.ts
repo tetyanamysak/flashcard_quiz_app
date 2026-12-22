@@ -29,7 +29,7 @@ function openDeck(deck: Deck) {
   document.body.classList.add('overflow-hidden');
 
   modal.innerHTML = `
-    <div id="overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/20 backdrop-blur-sm">
+    <div id="overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/[0.03] backdrop-blur-sm">
       <div role="dialog" aria-modal="true"
         class="relative w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-orange-50 p-6 shadow-2xl">
         <button id="close-btn" aria-label="Close"
@@ -129,7 +129,7 @@ function renderModal() {
 
       <div id="card-box" class="h-96 mb-6 cursor-pointer [perspective:1200px]">
         <div id="card-inner" class="relative size-full transition-transform duration-500 [transform-style:preserve-3d]">
-          <div class="absolute inset-0 flex flex-col items-center gap-3 p-4 rounded-xl border border-orange-200 bg-white/70 text-center [backface-visibility:hidden]">
+          <div class="absolute shadow-md shadow-orange-900/10 inset-0 flex flex-col items-center gap-3 p-4 rounded-xl border border-orange-200 bg-white/70 text-center [backface-visibility:hidden]">
             ${card.image
         ? `<img src="${import.meta.env.BASE_URL}${card.image}" alt="" class="min-h-0 w-full flex-1 rounded-lg object-contain" />`
         : ''
@@ -137,7 +137,7 @@ function renderModal() {
             <p class="text-lg font-medium text-amber-950">${escapeHtml(card.question)}</p>
           </div>
 
-          <div class="absolute inset-0 flex flex-col overflow-y-auto p-4 rounded-xl border border-orange-200 bg-amber-50 [backface-visibility:hidden] [transform:rotateY(180deg)]">
+          <div class="absolute shadow-md shadow-orange-900/10 inset-0 flex flex-col overflow-y-auto p-4 rounded-xl border border-orange-200 bg-white/70 [backface-visibility:hidden] [transform:rotateY(180deg)]">
             <div class="my-auto text-center">
               <p class="text-lg font-medium text-amber-950">${escapeHtml(card.answer)}</p>
               ${card.details ? `<p class="text-sm text-amber-900/70">${escapeHtml(card.details)}</p>` : ''}

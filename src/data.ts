@@ -202,6 +202,92 @@ export const decks: Deck[] = [
         ],
     },
 
-    { id: 'natural', title: 'Natural Places', cards: [] },
+    {
+        id: 'natural',
+        title: 'Natural Places',
+        cards: [
+            {
+                id: 1,
+                question: 'What is this natural place called?',
+                image: 'images/nature/prekestolen.webp',
+                answer: 'Preikestolen',
+                details: 'Preikestolen (Pulpit Rock), Norway. Natural rock formation.',
+                description: `Preikestolen, also known as Pulpit Rock, is a dramatic flat-topped cliff rising approximately 604 metres above the Lysefjord in southwestern Norway. Formed by glacial activity thousands of years ago, it features a nearly square plateau with spectacular views over the surrounding fjords and mountains. It is one of Norway's most famous natural landmarks and a popular hiking destination.`
+            },
+            {
+                id: 2,
+                question: 'What is this natural place called?',
+                image: 'images/nature/black-beach.webp',
+                answer: 'Reynisfjara Black Sand Beach',
+                details: 'Reynisfjara,  Iceland. Volcanic black sand and basalt columns.',
+                description: `Reynisfjara is a famous black sand beach on the southern coast of Iceland, near the village of Vík. Its dark volcanic sand was formed from lava that cooled and was broken down by the ocean over time. The beach is known for its striking basalt columns, enormous waves, and the Reynisdrangar sea stacks rising dramatically from the Atlantic Ocean.`
+            },
+            {
+                id: 3,
+                question: 'What is this natural place called?',
+                image: 'images/nature/death-valley.webp',
+                answer: 'Death Valley',
+                details: 'Death Valley National Park, California and Nevada, USA. Desert landscape.',
+                description: ''
+            },
+            {
+                id: 4,
+                question: 'What is this natural place called?',
+                image: 'images/nature/delicate-arch.webp',
+                answer: 'Delicate Arch',
+                details: 'Arches National Park, Utah, USA. Natural sandstone arch.',
+                description: `Delicate Arch is a famous freestanding natural sandstone arch located in Arches National Park in eastern Utah. Standing approximately 16 metres tall, it was shaped over millions of years through erosion, weathering, and the gradual breakdown of surrounding rock. Its distinctive curved silhouette against the desert landscape has made it one of the most recognizable natural landmarks in the American Southwest and a symbol of Utah.`
+            },
+            {
+                id: 5,
+                question: 'What is this natural place called?',
+                image: 'images/nature/dolomites.webp',
+                answer: 'The  Dolomites',
+                details: 'Northeastern Italy. Mountain range in the Southern Limestone Alps.',
+                description: `The Dolomites are a spectacular mountain range in northeastern Italy, famous for their dramatic limestone peaks, steep cliffs, and deep valleys. Formed from ancient marine sediments and shaped by millions of years of geological activity, the mountains display distinctive pale rock formations that glow pink and orange during sunrise and sunset. Recognized as a UNESCO World Heritage Site, the region is celebrated for its extraordinary scenery, alpine lakes, and picturesque mountain villages.`
+            },
+            {
+                id: 6,
+                question: 'What is this natural place called?',
+                image: 'images/nature/horseshoe-bend.webp',
+                answer: 'Horseshoe band',
+                details: 'Near Page, Arizona, USA. Colorado River meander and sandstone canyon.',
+                description: `Horseshoe Bend is a spectacular horseshoe-shaped meander of the Colorado River located near Page in northern Arizona. The river curves around a massive sandstone formation, creating a dramatic bend surrounded by steep canyon walls. Carved over millions of years by flowing water and erosion, the viewpoint offers panoramic views of the deep canyon and the striking contrast between the reddish rock and emerald-green river.`
+            },
+            {
+                id: 7,
+                question: 'What is this natural place called?',
+                image: 'images/nature/kerio-a-volcanic-crater.webp',
+                answer: 'Kerið Volcanic Crater',
+                details: 'Grímsnes, southern Iceland. Volcanic crater lake.',
+                description: `Kerið is a striking volcanic crater lake located in the Grímsnes region of southern Iceland. Formed by volcanic activity approximately 6,500 years ago, the crater features steep slopes of red and orange volcanic rock surrounding a vivid blue-green lake. Its unusual colours and relatively well-preserved volcanic structure make it one of the most recognizable geological attractions along Iceland's famous Golden Circle route.`
+            },
+            {
+                id: 8,
+                question: 'What is this natural place called?',
+                image: 'images/nature/seven-sisters.webp',
+                answer: 'Seven Sisters Cliffs',
+                details: 'South Downs National Park, East Sussex, England. Chalk sea cliffs.',
+                description: `The Seven Sisters are a series of dramatic white chalk cliffs along the English Channel in East Sussex, England. Formed from layers of chalk deposited millions of years ago when the region was beneath a prehistoric sea, the cliffs have been continuously shaped by coastal erosion. Their distinctive rolling outlines, bright white surfaces, and green grassy tops create one of the most iconic coastal landscapes in the United Kingdom.`
+            },
+            {
+                id: 9,
+                question: 'What is this natural place called?',
+                image: 'images/nature/tunnel-of-love.webp',
+                answer: 'Tunnel of love',
+                details: 'Near Klevan, Ukraine. Tree-covered railway passage.',
+                description: `The Tunnel of Love is a picturesque tree-lined railway passage near the town of Klevan in northwestern Ukraine. Trees and vegetation have grown around an active railway track, forming a natural green tunnel that stretches through the surrounding forest. Its beautiful curved shape and dense foliage create a romantic atmosphere, making it a popular destination for photographers and visitors throughout the year.`
+            },
+            {
+                id: 10,
+                question: 'What is this natural place called?',
+                image: 'images/nature/zhangjiajie-national-forest-park.webp',
+                answer: 'Zhangjiajie National Forest Park',
+                details: 'Hunan Province, China. Quartz-sandstone pillar landscape.',
+                description: `Zhangjiajie National Forest Park is a spectacular natural landscape in Hunan Province, China, famous for its thousands of towering quartz-sandstone pillars rising above lush forests and deep valleys. Formed through millions of years of erosion and geological changes, these unusual rock formations are often surrounded by mist, creating an otherworldly atmosphere. The park became internationally famous for its dramatic scenery and is part of the larger Wulingyuan Scenic Area, a UNESCO World Heritage Site.`
+            },
+
+        ]
+    },
     { id: 'manmade', title: 'Man-made Places', cards: [] },
 ];
