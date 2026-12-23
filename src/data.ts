@@ -289,5 +289,90 @@ export const decks: Deck[] = [
 
         ]
     },
-    { id: 'manmade', title: 'Man-made Places', cards: [] },
+    {
+        id: 'manmade',
+        title: 'Man-made Places',
+        cards: [
+            {
+                id: 1,
+                question: 'What is this man-made place called?',
+                image: 'images/manmade/jordan-petra-fab.webp',
+                answer: 'Petra',
+                details: 'Petra, Jordan. Ancient city carved into sandstone.',
+                description: `Petra is an ancient archaeological city in southern Jordan, famous for its magnificent buildings carved directly into rose-colored sandstone cliffs. Established as the capital of the Nabataean Kingdom around the 4th century BC, the city became an important centre of trade connecting Arabia, Egypt, and the Mediterranean world. Its most famous monument, Al-Khazneh (the Treasury), features an elaborate facade carved into the rock. Petra is recognized as a UNESCO World Heritage Site and is one of the New Seven Wonders of the World.`
+            },
+            {
+                id: 2,
+                question: 'What is this man-made place called?',
+                image: 'images/manmade/hallgrímskirkja.webp',
+                answer: 'Hallgrímskirkja',
+                details: 'Reykjavík, Iceland. Lutheran church, completed in 1986.',
+                description: `Hallgrímskirkja is a striking Lutheran church located in the heart of Reykjavík, Iceland. Designed by architect Guðjón Samúelsson, its distinctive concrete exterior was inspired by the basalt columns formed by Iceland's volcanic landscapes. Construction began in 1945 and was completed in 1986. Rising above the city, its tall tower offers panoramic views of Reykjavík and the surrounding mountains. It is one of Iceland's most recognizable architectural landmarks.`
+            },
+            {
+                id: 3,
+                question: 'What is this man-made place called?',
+                image: 'images/manmade/cathedral-of-reims-claudia-bastos.webp',
+                answer: 'Cathedral of Reims',
+                details: 'Reims, France. Gothic cathedral, completed in the 13th century.',
+                description: `The Cathedral of Reims is a magnificent Gothic cathedral located in northeastern France, renowned for its elaborate sculptures, enormous stained-glass windows, and impressive architectural design. Construction began in 1211, and the cathedral became the traditional coronation site of French kings, where numerous monarchs were crowned. Its richly decorated western facade features hundreds of sculpted figures illustrating biblical stories and religious themes. Recognized as a UNESCO World Heritage Site, it is one of the greatest achievements of French Gothic architecture.`
+            },
+            {
+                id: 4,
+                question: 'What is this man-made place called?',
+                image: 'images/manmade/the-great-wall-of-china.webp',
+                answer: 'The Great Wall of China',
+                details: 'Northern China. Ancient defensive fortification built over several centuries.',
+                description: `The Great Wall of China is an enormous network of defensive walls, watchtowers, and fortifications stretching across northern China. Built and expanded by successive Chinese dynasties over many centuries, its earliest sections date back to the 7th century BC, while much of the surviving structure was constructed during the Ming dynasty. The wall was designed to protect Chinese territories from northern invasions and also served as a means of border control and communication. Its remarkable scale and historical significance make it one of the most famous architectural achievements in the world.`
+            },
+            {
+                id: 5,
+                question: 'What is this man-made place called?',
+                image: 'images/manmade/the-great-pyramids-of-giza.webp',
+                answer: 'The Great Pyramids of Giza',
+                details: 'Giza, Egypt. Ancient Egyptian pyramid complex, c. 2600–2500 BC.',
+                description: `The Great Pyramids of Giza are a group of monumental ancient Egyptian tombs located on the Giza Plateau near Cairo. Built during the Fourth Dynasty of the Old Kingdom, the three main pyramids were constructed for the pharaohs Khufu, Khafre, and Menkaure. The Great Pyramid of Khufu is the largest and oldest of the three and was originally covered in smooth white limestone casing stones. Built primarily from enormous limestone blocks, these structures demonstrate the extraordinary engineering and architectural knowledge of ancient Egyptian civilization.`
+            },
+            {
+                id: 6,
+                question: 'What is this man-made place called?',
+                image: 'images/manmade/stonehenge.webp',
+                answer: 'Stonehenge',
+                details: 'Wiltshire, England. Prehistoric stone circle, c. 3000–2000 BC.',
+                description: `Stonehenge is a prehistoric monument located on Salisbury Plain in southern England, consisting of a circular arrangement of enormous standing stones. Constructed in several stages between approximately 3000 and 2000 BC, the monument includes massive sarsen stones and smaller bluestones transported from considerable distances. Its exact purpose remains uncertain, although archaeological evidence suggests it was associated with ceremonial activities, burials, and astronomical alignments. Stonehenge is one of the most important prehistoric monuments in Europe and a UNESCO World Heritage Site.`
+            },
+            {
+                id: 7,
+                question: 'What is this man-made place called?',
+                image: 'images/manmade/pigeon-key.webp',
+                answer: 'Pigeon Key',
+                details: 'Florida Keys, Florida, USA. Historic island associated with the Overseas Railroad.',
+                description: `Pigeon Key is a small historic island in the Florida Keys, located beneath the Old Seven Mile Bridge. It became an important construction base during the development of Henry Flagler's Overseas Railroad, which connected the Florida Keys to mainland Florida in the early 20th century. The island preserves several historic buildings that once housed railroad workers and their families. Today, Pigeon Key serves as a museum and heritage site celebrating the remarkable engineering history of the Florida Keys.`
+            },
+            {
+                id: 8,
+                question: 'What is this man-made place called?',
+                image: 'images/manmade/paro-taktsang.webp',
+                answer: 'Paro Taktsang',
+                details: 'Paro Valley, Bhutan. Buddhist monastery built into a Himalayan cliffside.',
+                description: `Paro Taktsang, also known as the Tiger's Nest Monastery, is a sacred Buddhist complex dramatically positioned on a steep cliff overlooking the Paro Valley in Bhutan. Located approximately 3,120 metres above sea level, the monastery consists of several temples and residential buildings connected by stairways and pathways carved into the mountainside. According to Bhutanese tradition, Guru Rinpoche meditated in a cave at this location during the 8th century. The monastery was originally established in 1692 and remains one of Bhutan's most important religious and cultural landmarks.`
+            },
+            {
+                id: 9,
+                question: 'What is this man-made place called?',
+                image: 'images/manmade/palm-jumeirah.webp',
+                answer: 'Palm Jumeirah',
+                details: 'Dubai, United Arab Emirates. Artificial island and coastal development.',
+                description: `Palm Jumeirah is a remarkable artificial island located off the coast of Dubai in the United Arab Emirates. Designed in the shape of a palm tree, it consists of a central trunk, seventeen fronds, and a surrounding crescent-shaped breakwater. Constructed using large quantities of sand and rock through an extensive land-reclamation project, development began in 2001. The island is home to luxury hotels, residential properties, restaurants, and entertainment destinations, making it one of Dubai's most recognizable examples of modern engineering and urban development.`
+            },
+            {
+                id: 10,
+                question: 'What is this man-made place called?',
+                image: 'images/manmade/moai-statue.webp',
+                answer: 'Moai Statues',
+                details: 'Rapa Nui (Easter Island), Chile. Monumental volcanic stone sculptures.',
+                description: `The Moai are monumental stone statues created by the Rapa Nui people on Easter Island, a remote island in the Pacific Ocean belonging to Chile. Carved primarily from volcanic tuff between approximately 1250 and 1500 AD, these enormous human figures were made to represent important ancestors and were generally positioned on ceremonial platforms called ahu. Many statues feature oversized heads, elongated faces, and distinctive facial features. The Moai remain powerful symbols of Rapa Nui culture, spirituality, and the extraordinary artistic achievements of its people.`
+            },
+        ]
+    },
 ];
