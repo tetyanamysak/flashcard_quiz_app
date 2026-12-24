@@ -77,13 +77,13 @@ function prev() {
 function renderDeckList() {
   app.innerHTML = `
     <h1 class="text-3xl font-bold text-amber-950 mb-6 text-center">Choose a set</h1>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+     <div class="mx-auto grid w-80 max-w-full md:w-full  grid-cols-1 gap-6 md:max-w-2xl md:grid-cols-2 lg:max-w-5xl lg:grid-cols-3">
       ${decks
       .map((deck) => {
         const cover = deck.cards[0]?.image;
         return `
         <button data-deck-id="${deck.id}" ${deck.cards.length === 0 ? 'disabled' : ''}
-          class="flex flex-col overflow-hidden rounded-xl bg-white/80 shadow-lg text-left transition cursor-pointer hover:shadow-xl hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-lg">
+            class="flex flex-col overflow-hidden rounded-xl bg-white/80 shadow-lg text-left transition cursor-pointer hover:shadow-xl hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-lg">
           <div class="h-40 w-full bg-orange-100">
             ${cover
             ? `<img src="${import.meta.env.BASE_URL}${cover}" alt="" loading="lazy" class="h-full w-full object-cover" />`
