@@ -4,7 +4,7 @@ A flashcard quiz about art and famous places. Pick a set, flip the cards
 and track how many you got right.
 
 **Live demo:**
-https://github.com/tetyanamysak/flashcard_quiz_app
+https://tetyanamysak.github.io/flashcard_quiz_app/
 
 ## Features
 
