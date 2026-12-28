@@ -4,18 +4,31 @@ import type { Deck } from './types';
 
 type Card = Deck['cards'][number];
 
-function loadMyCards(): Card[] {
+function loadMySets(): Deck[] {
   try {
-    return JSON.parse(localStorage.getItem('my-cards') ?? '[]');
+    const saved = localStorage.getItem('my-sets');
+    if (saved) return JSON.parse(saved);
+
+    // Keep cards created before custom sets existed
+    const oldCards: Card[] = JSON.parse(localStorage.getItem('my-cards') ?? '[]');
+    return oldCards.length ? [{ id: 'mine', title: 'My Cards', cards: oldCards }] : [];
   } catch {
     return [];
   }
 }
 
-const myDeck: Deck = { id: 'mine', title: 'My Cards', cards: loadMyCards() };
+let mySets: Deck[] = loadMySets();
+
+function saveMySets() {
+  localStorage.setItem('my-sets', JSON.stringify(mySets));
+}
+
+function isMySet(deck: Deck | null): deck is Deck {
+  return deck !== null && mySets.includes(deck);
+}
 
 function allDecks(): Deck[] {
-  return myDeck.cards.length ? [...decks, myDeck] : decks;
+  return [...decks, ...mySets];
 }
 
 function imageSrc(image: string) {
@@ -102,7 +115,17 @@ function renderDeckList() {
       ${allDecks()
       .map((deck) => {
         const cover = deck.cards[0]?.image;
+        const trash = isMySet(deck)
+          ? `<button data-delete-set="${deck.id}" aria-label="Delete set ${escapeHtml(deck.title)}" title="Delete set"
+              class="absolute right-2 top-2 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/30 text-amber-900/60 shadow hover:bg-rose-50 hover:text-rose-400">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" />
+              </svg>
+            </button>`
+          : '';
         return `
+        <div class="relative grid">
+        ${trash}
         <button data-deck-id="${deck.id}" ${deck.cards.length === 0 ? 'disabled' : ''}
             class="flex flex-col overflow-hidden rounded-xl bg-white/80 shadow-lg text-left transition cursor-pointer hover:shadow-xl hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-lg">
           <div class="h-40 w-full bg-orange-100">
@@ -113,9 +136,10 @@ function renderDeckList() {
           </div>
           <div class="flex items-center justify-between p-4">
             <span class="font-medium text-amber-950">${escapeHtml(deck.title)}</span>
-            <span class="text-sm text-amber-900/60">${deck.cards.length} cards</span>
+            <span class="text-sm text-amber-900/60">${deck.cards.length} ${deck.cards.length === 1 ? 'card' : 'cards'}</span>
           </div>
-        </button>`;
+        </button>
+        </div>`;
       })
       .join('')}
       <button id="add-card-btn" aria-label="Add card"
@@ -131,7 +155,19 @@ function renderDeckList() {
       if (deck) openDeck(deck);
     });
   });
-  document.querySelector('#add-card-btn')?.addEventListener('click', openAddForm);
+  document.querySelectorAll<HTMLButtonElement>('[data-delete-set]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const set = mySets.find((s) => s.id === btn.dataset.deleteSet);
+      if (!set) return;
+
+      askToDelete(`Delete "${set.title}"?`, 'All cards in this set will be deleted.', () => {
+        mySets = mySets.filter((s) => s !== set);
+        saveMySets();
+        renderDeckList();
+      });
+    });
+  });
+  document.querySelector('#add-card-btn')?.addEventListener('click', () => openCardForm());
 }
 
 function renderModal() {
@@ -198,6 +234,14 @@ function renderModal() {
           ← Previous card
         </button>
       </div>
+      ${isMySet(currentDeck)
+        ? `<div class="mt-4 grid grid-cols-2 gap-3 border-t border-orange-200 pt-3 text-sm">
+            <button id="edit-btn" class="cursor-pointer text-amber-900/70 hover:text-amber-950">Edit card</button>
+            <button id="delete-btn" class="cursor-pointer text-rose-600 hover:text-rose-800">Delete card</button>
+            <button id="add-more-btn" class="col-span-2 cursor-pointer rounded-xl border border-amber-900/15 py-2 text-amber-900/60 hover:border-amber-900/30 hover:text-amber-950">+ Add card</button>
+          </div>`
+        : ''
+      }
     `;
 
     const upcoming = cards[currentIndex + 1];
@@ -222,48 +266,159 @@ function renderModal() {
   document.querySelector('#missed-btn')?.addEventListener('click', () => next(false));
   document.querySelector('#got-it-btn')?.addEventListener('click', () => next(true));
   document.querySelector('#prev-btn')?.addEventListener('click', prev);
+  document.querySelector('#edit-btn')?.addEventListener('click', () => openCardForm(cards[currentIndex]));
+  document.querySelector('#delete-btn')?.addEventListener('click', () =>
+    askToDelete('Delete this card?', "This can't be undone.", deleteCard),
+  );
+  document.querySelector('#add-more-btn')?.addEventListener('click', () => openCardForm());
 }
 
-function openAddForm() {
+function askToDelete(title: string, message: string, onDelete: () => void) {
+  modal.insertAdjacentHTML('beforeend', `
+    <div id="confirm" class="fixed inset-0 z-60 flex items-center justify-center p-4 bg-amber-900/20 backdrop-blur-sm">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title"
+        class="w-full max-w-xs rounded-2xl bg-orange-50 p-6 text-center shadow-2xl">
+        <h2 id="confirm-title" class="text-lg font-bold text-amber-950">${escapeHtml(title)}</h2>
+        <p class="mt-1 mb-5 text-sm text-amber-900/70">${escapeHtml(message)}</p>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="confirm-no" class="cursor-pointer rounded-xl bg-orange-100 py-2.5 text-amber-900 hover:bg-orange-200">Cancel</button>
+          <button id="confirm-yes" class="cursor-pointer rounded-xl bg-rose-600 py-2.5 font-medium text-white hover:bg-rose-700">Delete</button>
+        </div>
+      </div>
+    </div>
+  `);
+
+  document.querySelector('#confirm-no')?.addEventListener('click', closeConfirm);
+  document.querySelector('#confirm-yes')?.addEventListener('click', () => {
+    closeConfirm();
+    onDelete();
+  });
+  // Cancel is focused, so pressing Enter by accident deletes nothing
+  document.querySelector<HTMLButtonElement>('#confirm-no')?.focus();
+}
+
+function closeConfirm() {
+  document.querySelector('#confirm')?.remove();
+}
+
+function deleteCard() {
+  if (!isMySet(currentDeck)) return;
+
+  currentDeck.cards.splice(currentIndex, 1);
+  answers.splice(currentIndex, 1);
+  isFlipped = false;
+
+  const isEmpty = currentDeck.cards.length === 0;
+  if (isEmpty) mySets = mySets.filter((set) => set !== currentDeck);
+  saveMySets();
+  renderDeckList();
+
+  if (isEmpty) closeDeck();
+  else renderModal();
+}
+
+// With a card it edits that card, without one it adds a new card
+function openCardForm(card?: Card) {
+  // The custom set that was open when the form was requested (if any)
+  const openSet = isMySet(currentDeck) ? currentDeck : null;
+  let returnSet = openSet;
+  let returnIndex = card && openSet ? openSet.cards.indexOf(card) : currentIndex;
+  const value = (text?: string) => escapeHtml(text ?? '');
+
+  // Closes the form and returns to the set if it was open
+  function leaveForm() {
+    closeDeck();
+    if (returnSet) {
+      openDeck(returnSet);
+      currentIndex = returnIndex;
+      renderModal();
+    }
+  }
+
   const field = 'w-full rounded-lg border border-orange-200 bg-white p-3';
   document.body.classList.add('overflow-hidden');
+
+  const setPicker = `
+    <label class="grid gap-1 text-sm text-amber-900/70">Add to set
+      <select name="set" class="${field}">
+        ${mySets
+      .map((set) => `<option value="${set.id}" ${set === openSet ? 'selected' : ''}>${escapeHtml(set.title)}</option>`)
+      .join('')}
+        <option value="new">+ New set</option>
+      </select>
+    </label>
+    <input name="setName" maxlength="40" placeholder="Name of the new set" class="${field}" />
+  `;
 
   modal.innerHTML = `
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/20 backdrop-blur-sm">
       <form id="add-form" class="w-full max-w-md max-h-full overflow-y-auto grid gap-3 rounded-2xl bg-orange-50 p-6 shadow-2xl">
-        <h2 class="text-xl font-bold text-amber-950">Add a card</h2>
-        <input name="question" required placeholder="Question" class="${field}" />
-        <input name="answer" required placeholder="Answer" class="${field}" />
-        <input name="details" placeholder="Details (optional)" class="${field}" />
-        <input name="image" type="url" placeholder="Image URL (optional)" class="${field}" />
+        <h2 class="text-xl font-bold text-amber-950">${card ? 'Edit card' : 'Add a card'}</h2>
+        ${card ? '' : setPicker}
+        <input name="question" value="${value(card?.question)}" required placeholder="Question" class="${field}" />
+        <input name="answer" value="${value(card?.answer)}" required placeholder="Answer" class="${field}" />
+        <input name="details" value="${value(card?.details)}" placeholder="Details (optional)" class="${field}" />
+        <input name="image" value="${value(card?.image)}" type="url" placeholder="Image URL (optional)" class="${field}" />
         <button class="rounded-xl bg-orange-600 py-3 font-medium text-white cursor-pointer hover:bg-orange-700">Save</button>
         <button type="button" id="cancel-add" class="rounded-xl bg-orange-100 py-3 text-amber-900 cursor-pointer">Cancel</button>
       </form>
     </div>
   `;
 
-  document.querySelector('#cancel-add')?.addEventListener('click', closeDeck);
+  // Show the name field only for a new set
+  const select = document.querySelector<HTMLSelectElement>('select[name="set"]');
+  const nameInput = document.querySelector<HTMLInputElement>('input[name="setName"]');
+  function toggleName() {
+    if (!select || !nameInput) return;
+    const isNew = select.value === 'new';
+    nameInput.hidden = !isNew;
+    nameInput.required = isNew;
+  }
+  select?.addEventListener('change', toggleName);
+  toggleName();
+
+  document.querySelector('#cancel-add')?.addEventListener('click', leaveForm);
   document.querySelector<HTMLFormElement>('#add-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget as HTMLFormElement);
     const text = (name: string) => String(data.get(name)).trim();
 
-    myDeck.cards.push({
-      id: Date.now(),
+    const fields = {
       question: text('question'),
       answer: text('answer'),
       details: text('details'),
       image: text('image'),
-      description: '',
-    });
-    localStorage.setItem('my-cards', JSON.stringify(myDeck.cards));
-    closeDeck();
+    };
+
+    if (card) {
+      Object.assign(card, fields);
+    } else {
+      let target = mySets.find((set) => set.id === text('set'));
+      if (!target) {
+        target = { id: `mine-${Date.now()}`, title: text('setName') || 'My Cards', cards: [] };
+        mySets.push(target);
+      }
+      target.cards.push({ id: Date.now(), description: '', ...fields });
+
+      // Added from inside a set: show the new card
+      if (openSet) {
+        returnSet = target;
+        returnIndex = target.cards.length - 1;
+      }
+    }
+
+    saveMySets();
+    leaveForm();
     renderDeckList();
   });
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && modal.innerHTML) closeDeck();
+  if (e.key !== 'Escape' || !modal.innerHTML) return;
+
+  // Escape closes the confirmation first, then the set
+  if (document.querySelector('#confirm')) closeConfirm();
+  else closeDeck();
 });
 
 renderDeckList();
