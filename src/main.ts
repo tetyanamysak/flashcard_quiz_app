@@ -126,7 +126,7 @@ function renderDeckList() {
           </div>
           <div class="flex items-center justify-between p-4">
             <span class="font-medium text-amber-950">${escapeHtml(deck.title)}</span>
-            <span class="text-sm text-amber-900/60">${deck.cards.length} cards</span>
+            <span class="text-sm text-amber-900/60">${deck.cards.length} ${deck.cards.length === 1 ? 'card' : 'cards'}</span>
           </div>
         </button>`;
       })
@@ -244,12 +244,40 @@ function renderModal() {
   document.querySelector('#got-it-btn')?.addEventListener('click', () => next(true));
   document.querySelector('#prev-btn')?.addEventListener('click', prev);
   document.querySelector('#edit-btn')?.addEventListener('click', () => openCardForm(cards[currentIndex]));
-  document.querySelector('#delete-btn')?.addEventListener('click', deleteCard);
+  document.querySelector('#delete-btn')?.addEventListener('click', askToDelete);
   document.querySelector('#add-more-btn')?.addEventListener('click', () => openCardForm());
 }
 
+function askToDelete() {
+  modal.insertAdjacentHTML('beforeend', `
+    <div id="confirm" class="fixed inset-0 z-60 flex items-center justify-center p-4 bg-amber-900/20 backdrop-blur-sm">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title"
+        class="w-full max-w-xs rounded-2xl bg-orange-50 p-6 text-center shadow-2xl">
+        <h2 id="confirm-title" class="text-lg font-bold text-amber-950">Delete this card?</h2>
+        <p class="mt-1 mb-5 text-sm text-amber-900/70">This can't be undone.</p>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="confirm-no" class="cursor-pointer rounded-xl bg-orange-100 py-2.5 text-amber-900 hover:bg-orange-200">Cancel</button>
+          <button id="confirm-yes" class="cursor-pointer rounded-xl bg-rose-600 py-2.5 font-medium text-white hover:bg-rose-700">Delete</button>
+        </div>
+      </div>
+    </div>
+  `);
+
+  document.querySelector('#confirm-no')?.addEventListener('click', closeConfirm);
+  document.querySelector('#confirm-yes')?.addEventListener('click', () => {
+    closeConfirm();
+    deleteCard();
+  });
+  // Cancel is focused, so pressing Enter by accident deletes nothing
+  document.querySelector<HTMLButtonElement>('#confirm-no')?.focus();
+}
+
+function closeConfirm() {
+  document.querySelector('#confirm')?.remove();
+}
+
 function deleteCard() {
-  if (!isMySet(currentDeck) || !confirm('Delete this card?')) return;
+  if (!isMySet(currentDeck)) return;
 
   currentDeck.cards.splice(currentIndex, 1);
   answers.splice(currentIndex, 1);
@@ -361,7 +389,11 @@ function openCardForm(card?: Card) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && modal.innerHTML) closeDeck();
+  if (e.key !== 'Escape' || !modal.innerHTML) return;
+
+  // Escape closes the confirmation first, then the set
+  if (document.querySelector('#confirm')) closeConfirm();
+  else closeDeck();
 });
 
 renderDeckList();
