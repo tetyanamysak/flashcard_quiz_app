@@ -131,7 +131,7 @@ function renderDeckList() {
       if (deck) openDeck(deck);
     });
   });
-  document.querySelector('#add-card-btn')?.addEventListener('click', openAddForm);
+  document.querySelector('#add-card-btn')?.addEventListener('click', () => openCardForm());
 }
 
 function renderModal() {
@@ -198,6 +198,13 @@ function renderModal() {
           ← Previous card
         </button>
       </div>
+      ${currentDeck.id === myDeck.id
+        ? `<div class="mt-4 flex justify-center gap-6 border-t border-orange-200 pt-3 text-sm">
+            <button id="edit-btn" class="cursor-pointer text-amber-900/70 hover:text-amber-950">Edit card</button>
+            <button id="delete-btn" class="cursor-pointer text-rose-600 hover:text-rose-800">Delete card</button>
+          </div>`
+        : ''
+      }
     `;
 
     const upcoming = cards[currentIndex + 1];
@@ -222,42 +229,77 @@ function renderModal() {
   document.querySelector('#missed-btn')?.addEventListener('click', () => next(false));
   document.querySelector('#got-it-btn')?.addEventListener('click', () => next(true));
   document.querySelector('#prev-btn')?.addEventListener('click', prev);
+  document.querySelector('#edit-btn')?.addEventListener('click', () => openCardForm(cards[currentIndex]));
+  document.querySelector('#delete-btn')?.addEventListener('click', deleteCard);
 }
 
-function openAddForm() {
+function saveMyCards() {
+  localStorage.setItem('my-cards', JSON.stringify(myDeck.cards));
+}
+
+function deleteCard() {
+  if (!confirm('Delete this card?')) return;
+
+  myDeck.cards.splice(currentIndex, 1);
+  answers.splice(currentIndex, 1);
+  isFlipped = false;
+  saveMyCards();
+  renderDeckList();
+
+  if (myDeck.cards.length === 0) closeDeck();
+  else renderModal();
+}
+
+// With a card it edits that card, without one it adds a new card
+function openCardForm(card?: Card) {
+  const editIndex = card ? myDeck.cards.indexOf(card) : -1;
+  const value = (text?: string) => escapeHtml(text ?? '');
+
+  // Closes the form and returns to the card that was being edited
+  function leaveForm() {
+    closeDeck();
+    if (editIndex >= 0) {
+      openDeck(myDeck);
+      currentIndex = editIndex;
+      renderModal();
+    }
+  }
+
   const field = 'w-full rounded-lg border border-orange-200 bg-white p-3';
   document.body.classList.add('overflow-hidden');
 
   modal.innerHTML = `
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/20 backdrop-blur-sm">
       <form id="add-form" class="w-full max-w-md max-h-full overflow-y-auto grid gap-3 rounded-2xl bg-orange-50 p-6 shadow-2xl">
-        <h2 class="text-xl font-bold text-amber-950">Add a card</h2>
-        <input name="question" required placeholder="Question" class="${field}" />
-        <input name="answer" required placeholder="Answer" class="${field}" />
-        <input name="details" placeholder="Details (optional)" class="${field}" />
-        <input name="image" type="url" placeholder="Image URL (optional)" class="${field}" />
+        <h2 class="text-xl font-bold text-amber-950">${card ? 'Edit card' : 'Add a card'}</h2>
+        <input name="question" value="${value(card?.question)}" required placeholder="Question" class="${field}" />
+        <input name="answer" value="${value(card?.answer)}" required placeholder="Answer" class="${field}" />
+        <input name="details" value="${value(card?.details)}" placeholder="Details (optional)" class="${field}" />
+        <input name="image" value="${value(card?.image)}" type="url" placeholder="Image URL (optional)" class="${field}" />
         <button class="rounded-xl bg-orange-600 py-3 font-medium text-white cursor-pointer hover:bg-orange-700">Save</button>
         <button type="button" id="cancel-add" class="rounded-xl bg-orange-100 py-3 text-amber-900 cursor-pointer">Cancel</button>
       </form>
     </div>
   `;
 
-  document.querySelector('#cancel-add')?.addEventListener('click', closeDeck);
+  document.querySelector('#cancel-add')?.addEventListener('click', leaveForm);
   document.querySelector<HTMLFormElement>('#add-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget as HTMLFormElement);
     const text = (name: string) => String(data.get(name)).trim();
 
-    myDeck.cards.push({
-      id: Date.now(),
+    const fields = {
       question: text('question'),
       answer: text('answer'),
       details: text('details'),
       image: text('image'),
-      description: '',
-    });
-    localStorage.setItem('my-cards', JSON.stringify(myDeck.cards));
-    closeDeck();
+    };
+
+    if (card) Object.assign(card, fields);
+    else myDeck.cards.push({ id: Date.now(), description: '', ...fields });
+
+    saveMyCards();
+    leaveForm();
     renderDeckList();
   });
 }
