@@ -4,18 +4,31 @@ import type { Deck } from './types';
 
 type Card = Deck['cards'][number];
 
-function loadMyCards(): Card[] {
+function loadMySets(): Deck[] {
   try {
-    return JSON.parse(localStorage.getItem('my-cards') ?? '[]');
+    const saved = localStorage.getItem('my-sets');
+    if (saved) return JSON.parse(saved);
+
+    // Keep cards created before custom sets existed
+    const oldCards: Card[] = JSON.parse(localStorage.getItem('my-cards') ?? '[]');
+    return oldCards.length ? [{ id: 'mine', title: 'My Cards', cards: oldCards }] : [];
   } catch {
     return [];
   }
 }
 
-const myDeck: Deck = { id: 'mine', title: 'My Cards', cards: loadMyCards() };
+let mySets: Deck[] = loadMySets();
+
+function saveMySets() {
+  localStorage.setItem('my-sets', JSON.stringify(mySets));
+}
+
+function isMySet(deck: Deck | null): deck is Deck {
+  return deck !== null && mySets.includes(deck);
+}
 
 function allDecks(): Deck[] {
-  return myDeck.cards.length ? [...decks, myDeck] : decks;
+  return [...decks, ...mySets];
 }
 
 function imageSrc(image: string) {
@@ -198,7 +211,7 @@ function renderModal() {
           ← Previous card
         </button>
       </div>
-      ${currentDeck.id === myDeck.id
+      ${isMySet(currentDeck)
         ? `<div class="mt-4 grid grid-cols-2 gap-3 border-t border-orange-200 pt-3 text-sm">
             <button id="edit-btn" class="cursor-pointer text-amber-900/70 hover:text-amber-950">Edit card</button>
             <button id="delete-btn" class="cursor-pointer text-rose-600 hover:text-rose-800">Delete card</button>
@@ -235,36 +248,35 @@ function renderModal() {
   document.querySelector('#add-more-btn')?.addEventListener('click', () => openCardForm());
 }
 
-function saveMyCards() {
-  localStorage.setItem('my-cards', JSON.stringify(myDeck.cards));
-}
-
 function deleteCard() {
-  if (!confirm('Delete this card?')) return;
+  if (!isMySet(currentDeck) || !confirm('Delete this card?')) return;
 
-  myDeck.cards.splice(currentIndex, 1);
+  currentDeck.cards.splice(currentIndex, 1);
   answers.splice(currentIndex, 1);
   isFlipped = false;
-  saveMyCards();
+
+  const isEmpty = currentDeck.cards.length === 0;
+  if (isEmpty) mySets = mySets.filter((set) => set !== currentDeck);
+  saveMySets();
   renderDeckList();
 
-  if (myDeck.cards.length === 0) closeDeck();
+  if (isEmpty) closeDeck();
   else renderModal();
 }
 
 // With a card it edits that card, without one it adds a new card
 function openCardForm(card?: Card) {
-  // Card to show after the form closes (-1 means stay on the list of sets)
-  let returnIndex = card
-    ? myDeck.cards.indexOf(card)
-    : currentDeck?.id === myDeck.id ? currentIndex : -1;
+  // The custom set that was open when the form was requested (if any)
+  const openSet = isMySet(currentDeck) ? currentDeck : null;
+  let returnSet = openSet;
+  let returnIndex = card && openSet ? openSet.cards.indexOf(card) : currentIndex;
   const value = (text?: string) => escapeHtml(text ?? '');
 
   // Closes the form and returns to the set if it was open
   function leaveForm() {
     closeDeck();
-    if (returnIndex >= 0) {
-      openDeck(myDeck);
+    if (returnSet) {
+      openDeck(returnSet);
       currentIndex = returnIndex;
       renderModal();
     }
@@ -273,10 +285,23 @@ function openCardForm(card?: Card) {
   const field = 'w-full rounded-lg border border-orange-200 bg-white p-3';
   document.body.classList.add('overflow-hidden');
 
+  const setPicker = `
+    <label class="grid gap-1 text-sm text-amber-900/70">Add to set
+      <select name="set" class="${field}">
+        ${mySets
+      .map((set) => `<option value="${set.id}" ${set === openSet ? 'selected' : ''}>${escapeHtml(set.title)}</option>`)
+      .join('')}
+        <option value="new">+ New set</option>
+      </select>
+    </label>
+    <input name="setName" maxlength="40" placeholder="Name of the new set" class="${field}" />
+  `;
+
   modal.innerHTML = `
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/20 backdrop-blur-sm">
       <form id="add-form" class="w-full max-w-md max-h-full overflow-y-auto grid gap-3 rounded-2xl bg-orange-50 p-6 shadow-2xl">
         <h2 class="text-xl font-bold text-amber-950">${card ? 'Edit card' : 'Add a card'}</h2>
+        ${card ? '' : setPicker}
         <input name="question" value="${value(card?.question)}" required placeholder="Question" class="${field}" />
         <input name="answer" value="${value(card?.answer)}" required placeholder="Answer" class="${field}" />
         <input name="details" value="${value(card?.details)}" placeholder="Details (optional)" class="${field}" />
@@ -286,6 +311,18 @@ function openCardForm(card?: Card) {
       </form>
     </div>
   `;
+
+  // Show the name field only for a new set
+  const select = document.querySelector<HTMLSelectElement>('select[name="set"]');
+  const nameInput = document.querySelector<HTMLInputElement>('input[name="setName"]');
+  function toggleName() {
+    if (!select || !nameInput) return;
+    const isNew = select.value === 'new';
+    nameInput.hidden = !isNew;
+    nameInput.required = isNew;
+  }
+  select?.addEventListener('change', toggleName);
+  toggleName();
 
   document.querySelector('#cancel-add')?.addEventListener('click', leaveForm);
   document.querySelector<HTMLFormElement>('#add-form')?.addEventListener('submit', (e) => {
@@ -300,14 +337,24 @@ function openCardForm(card?: Card) {
       image: text('image'),
     };
 
-    if (card) Object.assign(card, fields);
-    else {
-      myDeck.cards.push({ id: Date.now(), description: '', ...fields });
-      // Added from inside the set: show the new card
-      if (returnIndex >= 0) returnIndex = myDeck.cards.length - 1;
+    if (card) {
+      Object.assign(card, fields);
+    } else {
+      let target = mySets.find((set) => set.id === text('set'));
+      if (!target) {
+        target = { id: `mine-${Date.now()}`, title: text('setName') || 'My Cards', cards: [] };
+        mySets.push(target);
+      }
+      target.cards.push({ id: Date.now(), description: '', ...fields });
+
+      // Added from inside a set: show the new card
+      if (openSet) {
+        returnSet = target;
+        returnIndex = target.cards.length - 1;
+      }
     }
 
-    saveMyCards();
+    saveMySets();
     leaveForm();
     renderDeckList();
   });
