@@ -117,17 +117,17 @@ function renderDeckList() {
         const cover = deck.cards[0]?.image;
         const trash = isMySet(deck)
           ? `<button data-delete-set="${deck.id}" aria-label="Delete set ${escapeHtml(deck.title)}" title="Delete set"
-              class="absolute right-2 top-2 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/30 text-amber-900/60 shadow hover:bg-rose-50 hover:text-rose-400">
+              class="absolute right-2 top-2 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/50 text-amber-900/60 shadow hover:bg-rose-100 hover:text-rose-700">
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" />
               </svg>
             </button>`
           : '';
         return `
-        <div class="relative grid">
+        <div class="relative grid transition hover:-translate-y-1">
         ${trash}
         <button data-deck-id="${deck.id}" ${deck.cards.length === 0 ? 'disabled' : ''}
-            class="flex flex-col overflow-hidden rounded-xl bg-white/80 shadow-lg text-left transition cursor-pointer hover:shadow-xl hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-lg">
+            class="flex flex-col overflow-hidden rounded-xl bg-white/80 shadow-lg text-left transition cursor-pointer hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-lg">
           <div class="h-40 w-full bg-orange-100">
             ${cover
             ? `<img src="${escapeHtml(imageSrc(cover))}" alt="" loading="lazy" class="h-full w-full object-cover" />`
@@ -233,15 +233,27 @@ function renderModal() {
           class="rounded-xl py-2 text-sm font-medium text-slate-500 transition cursor-pointer hover:bg-slate-100 hover:text-slate-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent">
           ← Previous card
         </button>
-      </div>
-      ${isMySet(currentDeck)
-        ? `<div class="mt-4 grid grid-cols-2 gap-3 border-t border-orange-200 pt-3 text-sm">
-            <button id="edit-btn" class="cursor-pointer text-amber-900/70 hover:text-amber-950">Edit card</button>
-            <button id="delete-btn" class="cursor-pointer text-rose-600 hover:text-rose-800">Delete card</button>
-            <button id="add-more-btn" class="col-span-2 cursor-pointer rounded-xl border border-amber-900/15 py-2 text-amber-900/60 hover:border-amber-900/30 hover:text-amber-950">+ Add card</button>
+        ${isMySet(currentDeck)
+        ? `<div class="flex items-center justify-center gap-3">
+            <button id="add-more-btn" aria-label="Add card" title="Add card" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-500 transition hover:bg-orange-100 hover:text-amber-950">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+            <button id="edit-btn" aria-label="Edit card" title="Edit card" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-500 transition hover:bg-orange-100 hover:text-amber-950">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </button>
+            <button id="delete-btn" aria-label="Delete card" title="Delete card" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-500 transition hover:bg-rose-100 hover:text-rose-700">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" />
+              </svg>
+            </button>
           </div>`
         : ''
       }
+      </div>
     `;
 
     const upcoming = cards[currentIndex + 1];
