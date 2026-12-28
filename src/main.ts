@@ -2,6 +2,26 @@ import './style.css';
 import { decks } from './data';
 import type { Deck } from './types';
 
+type Card = Deck['cards'][number];
+
+function loadMyCards(): Card[] {
+  try {
+    return JSON.parse(localStorage.getItem('my-cards') ?? '[]');
+  } catch {
+    return [];
+  }
+}
+
+const myDeck: Deck = { id: 'mine', title: 'My Cards', cards: loadMyCards() };
+
+function allDecks(): Deck[] {
+  return myDeck.cards.length ? [...decks, myDeck] : decks;
+}
+
+function imageSrc(image: string) {
+  return image.startsWith('http') ? image : `${import.meta.env.BASE_URL}${image}`;
+}
+
 let currentDeck: Deck | null = null;
 let currentIndex = 0;
 let isFlipped = false;
@@ -18,7 +38,8 @@ function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function resetQuiz() {
@@ -77,8 +98,8 @@ function prev() {
 function renderDeckList() {
   app.innerHTML = `
     <h1 class="text-3xl font-bold text-amber-950 mb-6 text-center">Choose a set</h1>
-     <div class="mx-auto grid w-80 max-w-full md:w-full  grid-cols-1 gap-6 md:max-w-2xl md:grid-cols-2 lg:max-w-5xl lg:grid-cols-3">
-      ${decks
+    <div class="mx-auto grid w-80 max-w-full md:w-full grid-cols-1 gap-6 md:max-w-2xl md:grid-cols-2 lg:max-w-5xl lg:grid-cols-3">
+      ${allDecks()
       .map((deck) => {
         const cover = deck.cards[0]?.image;
         return `
@@ -86,7 +107,7 @@ function renderDeckList() {
             class="flex flex-col overflow-hidden rounded-xl bg-white/80 shadow-lg text-left transition cursor-pointer hover:shadow-xl hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-lg">
           <div class="h-40 w-full bg-orange-100">
             ${cover
-            ? `<img src="${import.meta.env.BASE_URL}${cover}" alt="" loading="lazy" class="h-full w-full object-cover" />`
+            ? `<img src="${escapeHtml(imageSrc(cover))}" alt="" loading="lazy" class="h-full w-full object-cover" />`
             : ''
           }
           </div>
@@ -97,15 +118,20 @@ function renderDeckList() {
         </button>`;
       })
       .join('')}
+      <button id="add-card-btn" aria-label="Add card"
+        class="flex min-h-54 items-center justify-center rounded-xl border border-amber-900/15 text-6xl font-thin text-amber-900/20 transition cursor-pointer hover:-translate-y-1 hover:border-amber-900/30 hover:text-amber-900/40">
+        +
+      </button>
     </div>
   `;
 
   document.querySelectorAll<HTMLButtonElement>('[data-deck-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const deck = decks.find((d) => d.id === btn.dataset.deckId);
+      const deck = allDecks().find((d) => d.id === btn.dataset.deckId);
       if (deck) openDeck(deck);
     });
   });
+  document.querySelector('#add-card-btn')?.addEventListener('click', openAddForm);
 }
 
 function renderModal() {
@@ -142,7 +168,7 @@ function renderModal() {
         <div id="card-inner" class="relative size-full transition-transform duration-500 [transform-style:preserve-3d]">
           <div class="absolute shadow-md shadow-orange-900/10 inset-0 flex flex-col items-center gap-3 p-4 rounded-xl border border-orange-200 bg-white/70 text-center [backface-visibility:hidden]">
             ${card.image
-        ? `<img src="${import.meta.env.BASE_URL}${card.image}" alt="" class="min-h-0 w-full flex-1 rounded-lg object-contain" />`
+        ? `<img src="${escapeHtml(imageSrc(card.image))}" alt="" class="min-h-0 w-full flex-1 rounded-lg object-contain" />`
         : ''
       }
             <p class="text-lg font-medium text-amber-950">${escapeHtml(card.question)}</p>
@@ -176,7 +202,7 @@ function renderModal() {
 
     const upcoming = cards[currentIndex + 1];
     if (upcoming?.image) {
-      new Image().src = `${import.meta.env.BASE_URL}${upcoming.image}`;
+      new Image().src = imageSrc(upcoming.image);
     }
   }
 
@@ -198,8 +224,46 @@ function renderModal() {
   document.querySelector('#prev-btn')?.addEventListener('click', prev);
 }
 
+function openAddForm() {
+  const field = 'w-full rounded-lg border border-orange-200 bg-white p-3';
+  document.body.classList.add('overflow-hidden');
+
+  modal.innerHTML = `
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/20 backdrop-blur-sm">
+      <form id="add-form" class="w-full max-w-md max-h-full overflow-y-auto grid gap-3 rounded-2xl bg-orange-50 p-6 shadow-2xl">
+        <h2 class="text-xl font-bold text-amber-950">Add a card</h2>
+        <input name="question" required placeholder="Question" class="${field}" />
+        <input name="answer" required placeholder="Answer" class="${field}" />
+        <input name="details" placeholder="Details (optional)" class="${field}" />
+        <input name="image" type="url" placeholder="Image URL (optional)" class="${field}" />
+        <button class="rounded-xl bg-orange-600 py-3 font-medium text-white cursor-pointer hover:bg-orange-700">Save</button>
+        <button type="button" id="cancel-add" class="rounded-xl bg-orange-100 py-3 text-amber-900 cursor-pointer">Cancel</button>
+      </form>
+    </div>
+  `;
+
+  document.querySelector('#cancel-add')?.addEventListener('click', closeDeck);
+  document.querySelector<HTMLFormElement>('#add-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget as HTMLFormElement);
+    const text = (name: string) => String(data.get(name)).trim();
+
+    myDeck.cards.push({
+      id: Date.now(),
+      question: text('question'),
+      answer: text('answer'),
+      details: text('details'),
+      image: text('image'),
+      description: '',
+    });
+    localStorage.setItem('my-cards', JSON.stringify(myDeck.cards));
+    closeDeck();
+    renderDeckList();
+  });
+}
+
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && currentDeck) closeDeck();
+  if (e.key === 'Escape' && modal.innerHTML) closeDeck();
 });
 
 renderDeckList();
