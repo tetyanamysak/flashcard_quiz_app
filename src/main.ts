@@ -199,9 +199,10 @@ function renderModal() {
         </button>
       </div>
       ${currentDeck.id === myDeck.id
-        ? `<div class="mt-4 flex justify-center gap-6 border-t border-orange-200 pt-3 text-sm">
+        ? `<div class="mt-4 grid grid-cols-2 gap-3 border-t border-orange-200 pt-3 text-sm">
             <button id="edit-btn" class="cursor-pointer text-amber-900/70 hover:text-amber-950">Edit card</button>
             <button id="delete-btn" class="cursor-pointer text-rose-600 hover:text-rose-800">Delete card</button>
+            <button id="add-more-btn" class="col-span-2 cursor-pointer rounded-xl border border-amber-900/15 py-2 text-amber-900/60 hover:border-amber-900/30 hover:text-amber-950">+ Add card</button>
           </div>`
         : ''
       }
@@ -231,6 +232,7 @@ function renderModal() {
   document.querySelector('#prev-btn')?.addEventListener('click', prev);
   document.querySelector('#edit-btn')?.addEventListener('click', () => openCardForm(cards[currentIndex]));
   document.querySelector('#delete-btn')?.addEventListener('click', deleteCard);
+  document.querySelector('#add-more-btn')?.addEventListener('click', () => openCardForm());
 }
 
 function saveMyCards() {
@@ -252,15 +254,18 @@ function deleteCard() {
 
 // With a card it edits that card, without one it adds a new card
 function openCardForm(card?: Card) {
-  const editIndex = card ? myDeck.cards.indexOf(card) : -1;
+  // Card to show after the form closes (-1 means stay on the list of sets)
+  let returnIndex = card
+    ? myDeck.cards.indexOf(card)
+    : currentDeck?.id === myDeck.id ? currentIndex : -1;
   const value = (text?: string) => escapeHtml(text ?? '');
 
-  // Closes the form and returns to the card that was being edited
+  // Closes the form and returns to the set if it was open
   function leaveForm() {
     closeDeck();
-    if (editIndex >= 0) {
+    if (returnIndex >= 0) {
       openDeck(myDeck);
-      currentIndex = editIndex;
+      currentIndex = returnIndex;
       renderModal();
     }
   }
@@ -296,7 +301,11 @@ function openCardForm(card?: Card) {
     };
 
     if (card) Object.assign(card, fields);
-    else myDeck.cards.push({ id: Date.now(), description: '', ...fields });
+    else {
+      myDeck.cards.push({ id: Date.now(), description: '', ...fields });
+      // Added from inside the set: show the new card
+      if (returnIndex >= 0) returnIndex = myDeck.cards.length - 1;
+    }
 
     saveMyCards();
     leaveForm();
