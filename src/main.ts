@@ -46,6 +46,7 @@ function getScore(): number {
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const modal = document.querySelector<HTMLElement>('#modal')!;
+const BACKDROP = 'bg-amber-900/[0.03] backdrop-blur-sm';
 
 function escapeHtml(text: string): string {
   return text
@@ -67,7 +68,7 @@ function openDeck(deck: Deck) {
   document.body.classList.add('overflow-hidden');
 
   modal.innerHTML = `
-    <div id="overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/[0.03] backdrop-blur-sm">
+    <div id="overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/[0.03] backdrop-blur-${BACKDROP}">
       <div role="dialog" aria-modal="true"
         class="relative w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-orange-50 p-6 shadow-2xl">
         <button id="close-btn" aria-label="Close"
@@ -287,7 +288,7 @@ function renderModal() {
 
 function askToDelete(title: string, message: string, onDelete: () => void) {
   modal.insertAdjacentHTML('beforeend', `
-    <div id="confirm" class="fixed inset-0 z-60 flex items-center justify-center p-4 bg-amber-900/20 backdrop-blur-sm">
+    <div id="confirm" class="fixed inset-0 z-60 flex items-center justify-center p-4 bg-amber-900/[0.03] backdrop-blur-${BACKDROP}">
       <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title"
         class="w-full max-w-xs rounded-2xl bg-orange-50 p-6 text-center shadow-2xl">
         <h2 id="confirm-title" class="text-lg font-bold text-amber-950">${escapeHtml(title)}</h2>
@@ -363,7 +364,7 @@ function openCardForm(card?: Card) {
   `;
 
   modal.innerHTML = `
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/20 backdrop-blur-sm">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/[0.03] backdrop-blur-${BACKDROP}">
       <form id="add-form" class="w-full max-w-md max-h-full overflow-y-auto grid gap-3 rounded-2xl bg-orange-50 p-6 shadow-2xl">
         <h2 class="text-xl font-bold text-amber-950">${card ? 'Edit card' : 'Add a card'}</h2>
         ${card ? '' : setPicker}
