@@ -196,14 +196,17 @@ function renderModal() {
         <div class="grid gap-3">
           ${answers.includes(false)
         ? `<button id="practice-btn" class="w-full bg-orange-200 hover:bg-orange-300 text-orange-900 font-medium py-3 px-4 rounded-xl transition cursor-pointer">
-                Practice tricky cards (${answers.filter((a) => a === false).length})
+                Practice tricky cards · P (${answers.filter((a) => a === false).length})
+                <span class="hidden sm:inline"> · P</span>
               </button>`
         : ''}
           <button id="restart-btn" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-3 px-4 rounded-xl transition cursor-pointer">
-            Restart Quiz
+            Restart Quiz · R
+            <span class="hidden sm:inline">· R</span>
           </button>
           <button id="done-btn" class="w-full bg-orange-100 hover:bg-orange-200 text-amber-900 font-medium py-3 px-4 rounded-xl transition cursor-pointer">
-            Back to sets
+            Back to sets · B
+            <span class="hidden sm:inline">· B</span>
           </button>
         </div>
       </div>
@@ -458,12 +461,37 @@ document.addEventListener('keydown', (e) => {
     else closeDeck();
     return;
   }
+  if (
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    ['INPUT', 'TEXTAREA', 'SELECT'].includes(
+      (document.activeElement as HTMLElement)?.tagName
+    ) ||
+    (document.activeElement as HTMLElement)?.isContentEditable
+  ) return;
+  if (document.querySelector('#restart-btn')) {
+    const completionTargets: Record<string, string> = {
+      r: '#restart-btn',
+      b: '#done-btn',
+      p: '#practice-btn',
+    };
+    const selector = completionTargets[e.key.toLowerCase()];
+    if (selector) {
+      const button = document.querySelector<HTMLButtonElement>(selector);
 
+      if (button && !button.disabled) {
+        e.preventDefault();
+        button.click();
+      }
+    }
+    return;
+  }
   if (!document.querySelector('#card-box') || document.querySelector('#confirm')) return;
-
-  const onButton = modal.contains(document.activeElement) && document.activeElement?.tagName === 'BUTTON';
+  const onButton =
+    modal.contains(document.activeElement) &&
+    document.activeElement?.tagName === 'BUTTON';
   if (e.key === ' ' && onButton) return;
-
   const targets: Record<string, string> = {
     ' ': '#card-box',
     ArrowRight: '#got-it-btn',
@@ -472,7 +500,6 @@ document.addEventListener('keydown', (e) => {
   };
   const selector = targets[e.key];
   if (!selector) return;
-
   e.preventDefault();
   document.querySelector<HTMLElement>(selector)?.click();
 });
