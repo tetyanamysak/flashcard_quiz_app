@@ -39,6 +39,17 @@ let currentDeck: Deck | null = null;
 let currentIndex = 0;
 let isFlipped = false;
 let answers: boolean[] = [];
+let order: Card[] = []; // the cards of the open set, shuffled
+
+// Fisher-Yates shuffle on a copy, so the saved set keeps its order
+function shuffle(cards: Card[]): Card[] {
+  const result = [...cards];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
 
 function getScore(): number {
   return answers.filter(Boolean).length;
@@ -57,6 +68,7 @@ function escapeHtml(text: string): string {
 }
 
 function resetQuiz() {
+  order = shuffle(currentDeck?.cards ?? []);
   currentIndex = 0;
   answers = [];
   isFlipped = false;
@@ -174,7 +186,7 @@ function renderDeckList() {
 function renderModal() {
   if (!currentDeck) return;
 
-  const cards = currentDeck.cards;
+  const cards = order;
   let content: string;
 
   if (currentIndex >= cards.length) {
@@ -183,9 +195,9 @@ function renderModal() {
         <h2 class="text-2xl font-bold text-amber-950 mb-2">Quiz Complete!</h2>
         <p class="text-amber-900/80 mb-6">You got <span class="font-bold text-orange-700">${getScore()}</span> out of ${cards.length} right.</p>
         <div class="grid gap-3">
-             ${answers.includes(false)
+          ${answers.includes(false)
         ? `<button id="practice-btn" class="w-full bg-orange-200 hover:bg-orange-300 text-orange-900 font-medium py-3 px-4 rounded-xl transition cursor-pointer">
-                Practice tricky cards (${answers.filter((a) => a === false).length})
+                Review missed (${answers.filter((a) => a === false).length})
               </button>`
         : ''}
           <button id="restart-btn" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-3 px-4 rounded-xl transition cursor-pointer">
@@ -269,12 +281,13 @@ function renderModal() {
   }
 
   document.querySelector('#dialog-content')!.innerHTML = content;
+
   document.querySelector('#practice-btn')?.addEventListener('click', () => {
     if (!currentDeck) return;
     openDeck({
       id: `${currentDeck.id}-practice`,
       title: `${currentDeck.title.replace(' · Practice', '')} · Practice`,
-      cards: currentDeck.cards.filter((_, i) => answers[i] === false),
+      cards: order.filter((_, i) => answers[i] === false),
     });
   });
   document.querySelector('#done-btn')?.addEventListener('click', closeDeck);
@@ -318,7 +331,6 @@ function askToDelete(title: string, message: string, onDelete: () => void) {
     closeConfirm();
     onDelete();
   });
-  // Cancel is focused, so pressing Enter by accident deletes nothing
   document.querySelector<HTMLButtonElement>('#confirm-no')?.focus();
 }
 
@@ -329,7 +341,8 @@ function closeConfirm() {
 function deleteCard() {
   if (!isMySet(currentDeck)) return;
 
-  currentDeck.cards.splice(currentIndex, 1);
+  const [removed] = order.splice(currentIndex, 1);
+  currentDeck.cards.splice(currentDeck.cards.indexOf(removed), 1);
   answers.splice(currentIndex, 1);
   isFlipped = false;
 
@@ -342,20 +355,19 @@ function deleteCard() {
   else renderModal();
 }
 
-// With a card it edits that card, without one it adds a new card
 function openCardForm(card?: Card) {
-  // The custom set that was open when the form was requested (if any)
   const openSet = isMySet(currentDeck) ? currentDeck : null;
   let returnSet = openSet;
-  let returnIndex = card && openSet ? openSet.cards.indexOf(card) : currentIndex;
+  let returnCard: Card | undefined = card ?? order[currentIndex];
   const value = (text?: string) => escapeHtml(text ?? '');
 
-  // Closes the form and returns to the set if it was open
   function leaveForm() {
     closeDeck();
     if (returnSet) {
       openDeck(returnSet);
-      currentIndex = returnIndex;
+      if (returnCard) {
+        order = [returnCard, ...order.filter((c) => c !== returnCard)];
+      }
       renderModal();
     }
   }
@@ -423,12 +435,12 @@ function openCardForm(card?: Card) {
         target = { id: `mine-${Date.now()}`, title: text('setName') || 'My Cards', cards: [] };
         mySets.push(target);
       }
-      target.cards.push({ id: Date.now(), description: '', ...fields });
+      const newCard = { id: Date.now(), description: '', ...fields };
+      target.cards.push(newCard);
 
-      // Added from inside a set: show the new card
       if (openSet) {
         returnSet = target;
-        returnIndex = target.cards.length - 1;
+        returnCard = newCard;
       }
     }
 

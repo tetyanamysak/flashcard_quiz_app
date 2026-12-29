@@ -228,7 +228,7 @@ export const decks: Deck[] = [
                 image: 'images/nature/death-valley.webp',
                 answer: 'Death Valley',
                 details: 'Death Valley National Park, California and Nevada, USA. Desert landscape.',
-                description: ''
+                description: `Death Valley is a vast desert valley in eastern California, known as one of the hottest and driest places on Earth. Badwater Basin, its lowest point, lies 282 feet below sea level, the lowest elevation in North America. In 1913 Furnace Creek recorded 134°F (56.7°C), officially the highest air temperature ever measured. The landscape includes salt flats, sand dunes, colorful badlands and rugged mountains. It became a national park in 1994.`
             },
             {
                 id: 4,
