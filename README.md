@@ -14,6 +14,8 @@ https://tetyanamysak.github.io/flashcard_quiz_app/
 - Review only the cards you marked "Need Practice"
 - Create your own named card sets, saved in your browser
 - Add, edit and delete your own cards, or delete a whole set
+- Cards are shuffled on every attempt
+- Keyboard controls. Space to flip, arrow keys to answer and go back
 
 ## Adding cards
 
