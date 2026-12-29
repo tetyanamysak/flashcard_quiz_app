@@ -9,7 +9,6 @@ function loadMySets(): Deck[] {
     const saved = localStorage.getItem('my-sets');
     if (saved) return JSON.parse(saved);
 
-    // Keep cards created before custom sets existed
     const oldCards: Card[] = JSON.parse(localStorage.getItem('my-cards') ?? '[]');
     return oldCards.length ? [{ id: 'mine', title: 'My Cards', cards: oldCards }] : [];
   } catch {
@@ -39,9 +38,8 @@ let currentDeck: Deck | null = null;
 let currentIndex = 0;
 let isFlipped = false;
 let answers: boolean[] = [];
-let order: Card[] = []; // the cards of the open set, shuffled
+let order: Card[] = [];
 
-// Fisher-Yates shuffle on a copy, so the saved set keeps its order
 function shuffle(cards: Card[]): Card[] {
   const result = [...cards];
   for (let i = result.length - 1; i > 0; i--) {
@@ -75,6 +73,7 @@ function resetQuiz() {
 }
 
 function openDeck(deck: Deck) {
+  (document.activeElement as HTMLElement | null)?.blur();
   currentDeck = deck;
   resetQuiz();
   document.body.classList.add('overflow-hidden');
@@ -197,7 +196,7 @@ function renderModal() {
         <div class="grid gap-3">
           ${answers.includes(false)
         ? `<button id="practice-btn" class="w-full bg-orange-200 hover:bg-orange-300 text-orange-900 font-medium py-3 px-4 rounded-xl transition cursor-pointer">
-                Review missed (${answers.filter((a) => a === false).length})
+                Practice tricky cards (${answers.filter((a) => a === false).length})
               </button>`
         : ''}
           <button id="restart-btn" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-3 px-4 rounded-xl transition cursor-pointer">
@@ -238,8 +237,10 @@ function renderModal() {
         </div>
       </div>
 
-      <p class="text-xs text-center text-slate-400 mb-4">Click the card to flip</p>
-
+        <p class="text-xs text-center text-slate-400 mb-4">
+         <span class="[@media(pointer:fine)]:hidden">Tap the card to flip</span>
+         <span class="hidden [@media(pointer:fine)]:inline">Click or press Space to flip · → got it · ↓ practice · ← back</span>
+        </p>
       <div class="grid grid-cols-2 gap-3">
         <button id="missed-btn" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-medium py-2.5 px-4 rounded-xl transition cursor-pointer">
           Need Practice
@@ -402,7 +403,6 @@ function openCardForm(card?: Card) {
     </div>
   `;
 
-  // Show the name field only for a new set
   const select = document.querySelector<HTMLSelectElement>('select[name="set"]');
   const nameInput = document.querySelector<HTMLInputElement>('input[name="setName"]');
   function toggleName() {
@@ -451,11 +451,30 @@ function openCardForm(card?: Card) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || !modal.innerHTML) return;
+  if (!modal.innerHTML) return;
 
-  // Escape closes the confirmation first, then the set
-  if (document.querySelector('#confirm')) closeConfirm();
-  else closeDeck();
+  if (e.key === 'Escape') {
+    if (document.querySelector('#confirm')) closeConfirm();
+    else closeDeck();
+    return;
+  }
+
+  if (!document.querySelector('#card-box') || document.querySelector('#confirm')) return;
+
+  const onButton = modal.contains(document.activeElement) && document.activeElement?.tagName === 'BUTTON';
+  if (e.key === ' ' && onButton) return;
+
+  const targets: Record<string, string> = {
+    ' ': '#card-box',
+    ArrowRight: '#got-it-btn',
+    ArrowDown: '#missed-btn',
+    ArrowLeft: '#prev-btn',
+  };
+  const selector = targets[e.key];
+  if (!selector) return;
+
+  e.preventDefault();
+  document.querySelector<HTMLElement>(selector)?.click();
 });
 
 renderDeckList();
