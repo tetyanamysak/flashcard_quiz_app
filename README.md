@@ -11,6 +11,16 @@ https://tetyanamysak.github.io/flashcard_quiz_app/
 - Several card sets (sculpture, paintings, natural and man-made places)
 - Card flip with image on the front, answer and description on the back
 - Score tracking and restart
+- Review only the cards you marked "Need Practice"
+- Create your own named card sets, saved in your browser
+- Add, edit and delete your own cards, or delete a whole set
+
+## Adding cards
+
+In the app, click the ** + ** tile to create your own cards.
+
+Built-in cards live in `src/data.ts`. Put images in `public/images/<set>/`
+and reference them as `images/<set>/file.webp`.
 
 ## Tech stack
 
