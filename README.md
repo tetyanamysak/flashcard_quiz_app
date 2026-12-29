@@ -15,7 +15,14 @@ https://tetyanamysak.github.io/flashcard_quiz_app/
 - Create your own named card sets, saved in your browser
 - Add, edit and delete your own cards, or delete a whole set
 - Cards are shuffled on every attempt
-- Keyboard controls. Space to flip, arrow keys to answer and go back
+- Keyboard controls:
+    * Space – Flip card
+    * → – Mark as "Got It!"
+    * ↓ – Mark as "Need Practice"
+    * ← – Go to previous card
+    * R – Restart quiz (results screen)
+    * P – Practice tricky cards (results screen)
+    * B – Back to sets (results screen)
 
 ## Adding cards
 
