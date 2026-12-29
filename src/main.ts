@@ -68,7 +68,7 @@ function openDeck(deck: Deck) {
   document.body.classList.add('overflow-hidden');
 
   modal.innerHTML = `
-    <div id="overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/[0.03] backdrop-blur-${BACKDROP}">
+    <div id="overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 ${BACKDROP}">
       <div role="dialog" aria-modal="true"
         class="relative w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-orange-50 p-6 shadow-2xl">
         <button id="close-btn" aria-label="Close"
@@ -183,6 +183,11 @@ function renderModal() {
         <h2 class="text-2xl font-bold text-amber-950 mb-2">Quiz Complete!</h2>
         <p class="text-amber-900/80 mb-6">You got <span class="font-bold text-orange-700">${getScore()}</span> out of ${cards.length} right.</p>
         <div class="grid gap-3">
+             ${answers.includes(false)
+        ? `<button id="practice-btn" class="w-full bg-orange-200 hover:bg-orange-300 text-orange-900 font-medium py-3 px-4 rounded-xl transition cursor-pointer">
+                Practice tricky cards (${answers.filter((a) => a === false).length})
+              </button>`
+        : ''}
           <button id="restart-btn" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-3 px-4 rounded-xl transition cursor-pointer">
             Restart Quiz
           </button>
@@ -264,7 +269,14 @@ function renderModal() {
   }
 
   document.querySelector('#dialog-content')!.innerHTML = content;
-
+  document.querySelector('#practice-btn')?.addEventListener('click', () => {
+    if (!currentDeck) return;
+    openDeck({
+      id: `${currentDeck.id}-practice`,
+      title: `${currentDeck.title.replace(' · Practice', '')} · Practice`,
+      cards: currentDeck.cards.filter((_, i) => answers[i] === false),
+    });
+  });
   document.querySelector('#done-btn')?.addEventListener('click', closeDeck);
   document.querySelector('#restart-btn')?.addEventListener('click', () => {
     resetQuiz();
@@ -288,7 +300,7 @@ function renderModal() {
 
 function askToDelete(title: string, message: string, onDelete: () => void) {
   modal.insertAdjacentHTML('beforeend', `
-    <div id="confirm" class="fixed inset-0 z-60 flex items-center justify-center p-4 bg-amber-900/[0.03] backdrop-blur-${BACKDROP}">
+    <div id="confirm" class="fixed inset-0 z-60 flex items-center justify-center p-4 ${BACKDROP}">
       <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title"
         class="w-full max-w-xs rounded-2xl bg-orange-50 p-6 text-center shadow-2xl">
         <h2 id="confirm-title" class="text-lg font-bold text-amber-950">${escapeHtml(title)}</h2>
@@ -364,7 +376,7 @@ function openCardForm(card?: Card) {
   `;
 
   modal.innerHTML = `
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-amber-900/[0.03] backdrop-blur-${BACKDROP}">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 ${BACKDROP}">
       <form id="add-form" class="w-full max-w-md max-h-full overflow-y-auto grid gap-3 rounded-2xl bg-orange-50 p-6 shadow-2xl">
         <h2 class="text-xl font-bold text-amber-950">${card ? 'Edit card' : 'Add a card'}</h2>
         ${card ? '' : setPicker}
