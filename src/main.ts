@@ -196,17 +196,15 @@ function renderModal() {
         <div class="grid gap-3">
           ${answers.includes(false)
         ? `<button id="practice-btn" class="w-full bg-orange-200 hover:bg-orange-300 text-orange-900 font-medium py-3 px-4 rounded-xl transition cursor-pointer">
-                Practice tricky cards · P (${answers.filter((a) => a === false).length})
-                <span class="hidden sm:inline"> · P</span>
-              </button>`
+              Practice tricky cards (${answers.filter((a) => a === false).length})
+              <span class="hidden lg:inline"> · P</span>
+          </button>`
         : ''}
           <button id="restart-btn" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-3 px-4 rounded-xl transition cursor-pointer">
-            Restart Quiz · R
-            <span class="hidden sm:inline">· R</span>
+            Restart Quiz <span class="hidden lg:inline">· R</span>
           </button>
           <button id="done-btn" class="w-full bg-orange-100 hover:bg-orange-200 text-amber-900 font-medium py-3 px-4 rounded-xl transition cursor-pointer">
-            Back to sets · B
-            <span class="hidden sm:inline">· B</span>
+            Back to sets <span class="hidden lg:inline">· B</span>
           </button>
         </div>
       </div>

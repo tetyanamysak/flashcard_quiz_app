@@ -6,7 +6,6 @@ export interface Flashcard {
   details?: string;
   category?: string;
   description?: string;
-  // isMastered?: boolean;
 }
 
 export interface Deck {
@@ -14,10 +13,3 @@ export interface Deck {
   title: string;
   cards: Flashcard[];
 }
-
-// export interface QuizState {
-//   currentIndex: number;
-//   score: number;
-//   isFlipped: boolean;
-//   cards: Flashcard[];
-// }
