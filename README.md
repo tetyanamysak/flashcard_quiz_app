@@ -31,6 +31,12 @@ In the app, click the ** + ** tile to create your own cards.
 Built-in cards live in `src/data.ts`. Put images in `public/images/<set>/`
 and reference them as `images/<set>/file.webp`.
 
+## Tests
+
+Quiz logic is covered with Vitest:
+
+`npm test`
+
 ## Tech stack
 
 TypeScript, Vite, Tailwind CSS v4, GitHub Actions + GitHub Pages
