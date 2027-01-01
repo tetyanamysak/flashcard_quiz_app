@@ -1,6 +1,7 @@
 import './style.css';
 import { decks } from './data';
 import type { Deck } from './types';
+import { shuffle, countCorrect, getMissed } from './quiz';
 
 type Card = Deck['cards'][number];
 
@@ -40,17 +41,9 @@ let isFlipped = false;
 let answers: boolean[] = [];
 let order: Card[] = [];
 
-function shuffle(cards: Card[]): Card[] {
-  const result = [...cards];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
 function getScore(): number {
-  return answers.filter(Boolean).length;
+  // return answers.filter(Boolean).length;
+  return countCorrect(answers);
 }
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -289,7 +282,7 @@ function renderModal() {
     openDeck({
       id: `${currentDeck.id}-practice`,
       title: `${currentDeck.title.replace(' · Practice', '')} · Practice`,
-      cards: order.filter((_, i) => answers[i] === false),
+      cards: getMissed(order, answers),
     });
   });
   document.querySelector('#done-btn')?.addEventListener('click', closeDeck);
